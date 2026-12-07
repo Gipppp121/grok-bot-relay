@@ -13,6 +13,7 @@ from relay.clock import SystemClock
 from relay.demo import format_report, simulate_week
 from relay.ledger import tail_lines
 from relay.models import CHAIN, DISPLAY, HOURLY_WAKES_PER_WEEK
+from relay.report import weekly_report
 from relay.util import money
 from relay.wall import serve
 from relay.workspace import init_workspace, open_engine
@@ -44,6 +45,7 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("board", parents=[common], help="print the launch board")
     sub.add_parser("stats", parents=[common], help="print wakes, reads, and spend")
+    sub.add_parser("report", parents=[common], help="print a read-only weekly ledger summary")
 
     approve_parser = sub.add_parser(
         "approve",
@@ -77,6 +79,9 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_run(root, demo=args.demo)
         if args.cmd == "board":
             return cmd_board(root)
+        if args.cmd == "report":
+            sys.stdout.write(weekly_report(root))
+            return 0
         if args.cmd == "stats":
             return cmd_stats(root)
         if args.cmd == "approve":
