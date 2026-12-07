@@ -114,6 +114,24 @@ class ReportTests(unittest.TestCase):
             self.assertIn("total spend this week: $1.05\n", text)
             self.assertEqual(self.snapshot(root), before)
 
+    def test_later_scout_handoff_does_not_hide_buyer_wait(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ledger = Ledger(root / "ledger.jsonl")
+            ledger.append(Entry(
+                "2026-10-26T09:00:00+00:00", "buyer", "idea-12",
+                "WAIT", "needs human yes",
+            ))
+            ledger.append(Entry(
+                "2026-11-02T09:00:00+00:00", "scout", "idea-12",
+                "DONE", "found again",
+            ))
+            before = self.snapshot(root)
+            text = self.report(root)
+            self.assertIn("weekly report 2026-W45\n", text)
+            self.assertIn("latest ledger state): idea-12\n", text)
+            self.assertEqual(self.snapshot(root), before)
+
     def test_iso_year_boundary_and_no_waits(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

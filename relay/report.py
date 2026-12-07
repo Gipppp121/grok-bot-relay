@@ -16,7 +16,7 @@ def weekly_report(root: Path) -> str:
 
     Weeks use each timestamp's recorded timezone, like the scheduler. Handoffs
     are non-internal ledger rows, including WAIT/STOP/KILL, not bot wakes.
-    Pending yeses are the latest ledger state per idea, including older waits.
+    Pending yeses use each idea's latest Buyer row, including older waits.
     Spend comes from Buyer's DONE notes, in integer cents, not mutable state.
     """
     entries = Ledger(root / "ledger.jsonl").read()
@@ -29,12 +29,13 @@ def weekly_report(root: Path) -> str:
 
     latest_week = max(week(entry) for entry in entries)
     counts: Counter[str] = Counter()
-    latest: dict[str, Entry] = {}
+    latest_buyer: dict[str, Entry] = {}
     spent = 0
     for entry in entries:
         if entry.idea_id.startswith("_"):
             continue
-        latest[entry.idea_id] = entry
+        if entry.bot == "buyer":
+            latest_buyer[entry.idea_id] = entry
         if week(entry) != latest_week:
             continue
         counts[entry.bot] += 1
@@ -45,8 +46,8 @@ def weekly_report(root: Path) -> str:
 
     waiting = sorted(
         idea_id
-        for idea_id, entry in latest.items()
-        if entry.bot == "buyer" and entry.status == "WAIT"
+        for idea_id, entry in latest_buyer.items()
+        if entry.status == "WAIT"
     )
     year, number = latest_week
     lines = [
