@@ -114,8 +114,21 @@ python -m relay board
 python -m relay ledger tail -f
 python -m relay approve idea-01
 python -m relay stats
+python -m relay report
 python -m relay wall
 ```
+
+`python -m relay report` (also `report --root <workspace>`) is read-only.
+It summarizes the latest ISO calendar week present in `ledger.jsonl`, using
+each timestamp's recorded timezone, not the current date. Handoffs count
+non-internal ledger rows, including WAIT, STOP, and KILL; they are not wakes
+(Scout can hand off many ideas in one wake). The `_clock` row is excluded.
+Pending human yeses are ideas whose latest ledger row is Buyer WAIT, including
+older unresolved waits. This is ledger state: a yes recorded after WAIT remains
+listed until Buyer runs again. Weekly spend sums Buyer's DONE `bought $N.NN`
+notes in integer cents. No config or other state files are required.
+A missing or empty ledger prints one line and exits successfully, even before
+`init`; the command creates no files and opens no sockets.
 
 Python 3.10 or newer. The standard library is enough. No pip install.
 
